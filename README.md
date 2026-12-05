@@ -39,7 +39,7 @@ JEF Assistant 起源于日常办公中的具体需求：查看电脑是否忙碌
 ## 系统要求
 
 - Windows 10 / 11，x64。
-- macOS 13 或更新版本，分别提供 Apple 芯片和 Intel ZIP。系统差异、安装与迁移详见 [macOS 使用说明](docs/MACOS.md)。
+- macOS 13.5 或更新版本，分别提供 Apple 芯片和 Intel ZIP。系统差异、安装与迁移详见 [macOS 使用说明](docs/MACOS.md)。
 - 暂不提供 Linux 或 Windows ARM64 发行包。
 - EXE 运行使用 .NET Framework 4.8；嵌入式窗口使用 Microsoft Edge WebView2，缺失时会使用默认浏览器。
 - 源码运行推荐 **Node.js 24 LTS**。硬件采样和本机保护依赖 Windows PowerShell 及 Windows API。
