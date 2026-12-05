@@ -1,4 +1,5 @@
 import http from 'node:http';
+import {collectMacHardware} from './src/macos-system.mjs';
 import os from 'node:os';
 import path from 'node:path';
 import fs from 'node:fs';
@@ -25,8 +26,10 @@ import {VaultSessionMonitor} from './src/vault-session-monitor.mjs';
 
 import {distributionHttp} from './distribution-runtime.mjs';
 const root = path.dirname(fileURLToPath(import.meta.url));
-const dataRoot = process.env.PULSE_DATA_DIR ? path.resolve(process.env.PULSE_DATA_DIR) : root;
-fs.mkdirSync(dataRoot,{recursive:true});
+const dataRoot = process.env.PULSE_DATA_DIR ? path.resolve(process.env.PULSE_DATA_DIR) : process.platform==='darwin' ? path.join(os.homedir(),'Library','Application Support','JEF Assistant') : root;
+process.env.PULSE_DATA_DIR=dataRoot;
+if(process.platform==='darwin')process.umask(0o077);
+fs.mkdirSync(dataRoot,{recursive:true,mode:0o700});
 // Child processes and libraries inherit a project-owned temporary directory.
 // Keep the cleaner's original system-temp scope separate from our own files.
 const systemTemp=os.tmpdir(),localTemp=path.join(dataRoot,'.jef-assistant','temp');
@@ -59,6 +62,28 @@ const state = { version: 1, mode:'eco', host: os.hostname(), platform: os.platfo
 
 function startCollector() {
   if(collector || closing) return;
+  if(process.platform==='darwin'){
+    state.collector={status:'starting'};
+    let running=true,timeout;
+    const sample=async()=>{
+      try{
+        const data=await collectMacHardware();
+        if(!running)return;
+        hardware=data;
+        sampledAt=Date.now();
+        state.network=networkRates(data.network,previousNetwork);
+        previousNetwork=data.network;
+        state.collector={status:'live'};
+      }catch{
+        if(running)state.collector={status:'error',message:'macOS 采样暂不可用'};
+      }finally{
+        if(running)timeout=setTimeout(sample,mode==='eco'?2000:1000);
+      }
+    };
+    collector={kill(){running=false;clearTimeout(timeout);}};
+    sample();
+    return;
+  }
   if (process.platform !== 'win32') { state.collector = {status:'unsupported'}; return; }
   state.collector={status:'starting'};
   const child = spawn('powershell.exe', ['-NoLogo', '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', path.join(root, 'collector.ps1'),'-RankingSeconds',mode==='eco' ? '10' : '3','-LogicalCount',String(os.cpus().length)], { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
@@ -129,6 +154,7 @@ function tick({force=false}={}) {
   state.memory = {total, used, percent:used / total * 100};
   state.hardware = hardware;
   if(mode==='eco')state.appNetwork={status:'eco',apps:[]};
+  else if(process.platform==='darwin')state.appNetwork={status:'unsupported',apps:[]};
   else try {
     const appNetwork = JSON.parse(fs.readFileSync(path.join(dataRoot,'.network-apps.json'),'utf8').replace(/^\uFEFF/,''));
     state.appNetwork = appNetwork.status!=='live' || Date.now()-appNetwork.timestamp<10000 ? appNetwork : {status:'stale', apps:[]};

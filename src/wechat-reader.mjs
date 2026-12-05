@@ -66,11 +66,10 @@ export function normalizeReaderMessage(row){
 }
 
 export class WeFlowReader{
-  constructor({directory,root,store,port=18108,runtimeName='reader-runtime'}={}){
+  constructor({directory,root,store,port=18108}={}){
     if(!directory||!root||!Number.isInteger(port)||port<1024||port>65535)throw new Error('微信读取服务配置无效');
     this.directory=path.resolve(directory);this.root=path.resolve(root);this.store=store;this.port=port;
-    if(!['reader-runtime','private-reader-runtime'].includes(runtimeName))throw Error('读取目录无效');
-    this.runtime=path.join(this.directory,'.jef-wechat',runtimeName);this.binary=readerBinary(this.root);
+    this.runtime=path.join(this.directory,'.jef-wechat','reader-runtime');this.binary=readerBinary(this.root);
     this.child=null;this.starting=null;this.stopping=null;this.cleaning=null;this.ready=false;this.token=null;this.generation=0;this.lock=null;this.controller=null;this.readQueue=Promise.resolve();
     Object.defineProperty(this,'token',{value:null,writable:true,enumerable:false});
   }
@@ -124,17 +123,8 @@ export class WeFlowReader{
       const saved=await this._saved(),config=readerConfig(saved?.config,{cachePath:path.join(this.runtime,'cache')});
       this.activeAccountId=createHash('sha256').update(config.profiles.default.wxid).digest('hex');
       await this._claim();await clearReaderConfig(this.runtime);await protectReaderDirectory(this.runtime);
-      if(path.basename(this.runtime)==='private-reader-runtime'){
-        if(process.platform!=='win32')throw readerError('私密备份连接暂仅支持 Windows 加密目录','PRIVATE_RUNTIME_UNAVAILABLE');
-        try{await runFile('powershell.exe',['-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File',path.join(this.root,'scripts','protect-private-reader.ps1'),'-Directory',this.runtime],{windowsHide:true,timeout:20000,maxBuffer:8192});}
-        catch{throw readerError('Windows 加密连接目录未就绪，已停止备份，未写入连接密钥','PRIVATE_RUNTIME_UNAVAILABLE');}
-      }
       if(generation!==this.generation)throw readerError('微信连接已停止','STOPPED');
       await fs.writeFile(path.join(this.runtime,'config.json'),JSON.stringify(config),{mode:0o600});
-      if(path.basename(this.runtime)==='private-reader-runtime'&&!config.profiles.default.image_aes_key){
-        // Optional local kvcomm derivation, never a paid service or a plaintext export.
-        try{const {stdout}=await runFile(this.binary,['--json','key','image','--scan-budget','10000'],{cwd:this.root,env:{...process.env,WEFLOW_HOME:this.runtime,WEFLOW_LANG:'zh'},windowsHide:true,timeout:45000,maxBuffer:1024*1024});const result=JSON.parse(stdout),keys=result.data||result;const candidate=readerConfig({profiles:{default:{...config.profiles.default,image_aes_key:keys.image_aes_key??keys.imageAesKey,image_xor_key:keys.image_xor_key??keys.imageXorKey}}});if(candidate.profiles.default.image_aes_key){Object.assign(config.profiles.default,candidate.profiles.default);await fs.writeFile(path.join(this.runtime,'config.json'),JSON.stringify(config),{mode:0o600});await this.store?.save?.({kind:'JEF.wechat.reader.v1',config:candidate});}}catch{/* Missing keys are reported per media item; text backup remains usable. */}
-      }
       this.token=randomBytes(32).toString('hex');this.controller=new AbortController();
       const env={...process.env,WEFLOW_HOME:this.runtime,WEFLOW_HTTP_TOKEN:this.token,WEFLOW_LANG:'zh'};
       delete env.WEFLOW_CANCEL_ON_STDIN;

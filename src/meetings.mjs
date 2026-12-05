@@ -37,7 +37,7 @@ function validateTranscript(result){
 }
 
 export function runMeetingPython({root,action,audioRoot,audioPath,language,...config},{signal,onProgress=()=>{},spawnProcess=spawn}={}){
-  const python=path.join(root,'.meeting-runtime','python.exe'),script=path.join(root,'src','meeting-transcription.py');
+  const python=process.platform==='darwin' ? path.join(process.env.PULSE_DATA_DIR||root,'audio-runtime','bin','python3') : path.join(root,'.meeting-runtime','python.exe'),script=path.join(root,'src','meeting-transcription.py');
   return new Promise((resolve,reject)=>{
     let child,settled=false,line='',outputBytes=0,result,reportedError;
     const finish=(error)=>{if(settled)return;settled=true;clearTimeout(timer);signal?.removeEventListener('abort',cancel);error?reject(error):resolve(result);};
@@ -45,7 +45,7 @@ export function runMeetingPython({root,action,audioRoot,audioPath,language,...co
     const timer=setTimeout(()=>{child?.kill();finish(fail('本机转写处理超时','TRANSCRIPTION_FAILED'));},action==='check'?30000:2*3600000);timer.unref();
     if(signal?.aborted){finish(aborted());return;}
     signal?.addEventListener('abort',cancel,{once:true});
-    try{child=spawnProcess(python,[script],{windowsHide:true,stdio:['pipe','pipe','pipe'],env:{...process.env,OMP_NUM_THREADS:'2',OPENBLAS_NUM_THREADS:'2',HF_HUB_OFFLINE:'1',HF_HUB_DISABLE_TELEMETRY:'1',TEMP:path.join(root,'artifacts','meeting-upgrade','tmp'),TMP:path.join(root,'artifacts','meeting-upgrade','tmp')}});}
+    try{child=spawnProcess(python,[script],{windowsHide:true,stdio:['pipe','pipe','pipe'],env:{...process.env,OMP_NUM_THREADS:'2',OPENBLAS_NUM_THREADS:'2',HF_HUB_OFFLINE:'1',HF_HUB_DISABLE_TELEMETRY:'1',TEMP:process.env.TMPDIR||process.env.TEMP,TMP:process.env.TMPDIR||process.env.TMP}});}
     catch{finish(fail('本机转写组件不可用','RUNTIME_MISSING'));return;}
     if(child.pid)try{setPriority(child.pid,osConstants.priority.PRIORITY_BELOW_NORMAL);}catch{}
     child.on('error',()=>finish(fail('本机转写组件不可用','RUNTIME_MISSING')));child.stdin.on('error',()=>{});child.stderr.on('data',()=>{});

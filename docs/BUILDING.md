@@ -72,3 +72,7 @@ npm ci
 - 运行时和上游组件可溯源，保留许可与所需源码说明。
 - 固定哈希；分别验证 GitHub Release 和更新服务器文件。
 - 新版本首次使用说明可正常确认，确认后同版本不重复显示。
+
+## macOS
+
+使用 Node.js 24 和 Xcode Command Line Tools，运行 `npm ci` 与 `bash packaging/macos/build.sh`。在两种芯片对应的 GitHub Actions macOS runner 上分别构建、检查并打包。详见 [macOS 使用说明](MACOS.md)。

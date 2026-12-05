@@ -1,0 +1,65 @@
+name: macOS preview
+on:
+  push:
+    branches: [macos-preview, main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            architecture: arm64
+          - runner: macos-15-intel
+            architecture: x64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          architecture: ${{ matrix.architecture }}
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Build and test macOS app
+        run: bash packaging/macos/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jef-macos-${{ matrix.architecture }}
+          path: release/JEF-Assistant-*-macos-*
+          if-no-files-found: error
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: jef-macos-*
+          merge-multiple: true
+          path: release
+      - name: Verify assets and publish preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./package.json').version")
+          test "$TAG" = "v$version"
+          cd release
+          test -f "JEF-Assistant-$version-macos-arm64.zip"
+          test -f "JEF-Assistant-$version-macos-x64.zip"
+          cat JEF-Assistant-*.zip.sha256 > SHA256SUMS-macOS.txt
+          sha256sum -c SHA256SUMS-macOS.txt
+          gh release create "$TAG" JEF-Assistant-*.zip SHA256SUMS-macOS.txt --verify-tag --prerelease --title "JEF Assistant $TAG · macOS 预览版" --notes-file ../docs/MACOS.md

@@ -1,6 +1,6 @@
 {
   "name": "jef-assistant",
-  "version": "1.22.0",
+  "version": "1.23.0",
   "private": false,
   "type": "module",
   "scripts": {
@@ -28,7 +28,7 @@
     "esbuild": "^0.28.2",
     "jsdom": "^31.0.1"
   },
-  "description": "Local-first Windows productivity assistant",
+  "description": "Local-first Windows and macOS productivity assistant",
   "license": "Apache-2.0",
   "author": "JEFLEE-Studio",
   "repository": {

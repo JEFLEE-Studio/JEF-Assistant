@@ -1,19 +1,19 @@
 # JEF Assistant
 
-**面向 Windows 的本地优先桌面助理：把电脑状态、邮件、待办、会议和重要资料放在一个清楚的工作界面中。**
+**面向 Windows 与 macOS 的本地优先桌面助理：把电脑状态、邮件、待办、会议和重要资料放在一个清楚的工作界面中。**
 
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 [![Platform: Windows 10/11 x64](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078D4.svg)](#系统要求)
 
 [下载发行版](https://github.com/JEFLEE-Studio/JEF-Assistant/releases) · [产品网站](http://159.75.170.140/) · [使用说明](docs/USER_GUIDE.md) · [问题反馈](https://github.com/JEFLEE-Studio/JEF-Assistant/issues)
 
-> JEF Assistant is a local-first Windows productivity companion. This repository contains the public edition only. The author's private WeChat backup/export system and all personal data are excluded. Application code is Apache-2.0; third-party components retain their own licenses.
+> JEF Assistant is a local-first Windows and macOS productivity companion. This repository contains the public edition only. The author's private WeChat backup/export system and all personal data are excluded. Application code is Apache-2.0; third-party components retain their own licenses.
 
 ![JEF Assistant 界面示意，合成演示数据](docs/images/overview.png)
 
 ## 项目定位
 
-JEF Assistant 起源于日常办公中的具体需求：查看电脑是否忙碌、把邮件与聊天中的事情变成待办、整理会议内容，以及妥善保存重要的私密文本。它以 Windows 本机服务、浏览器界面和可选桌面窗口组成，不需要先部署个人服务器才能使用基本功能。
+JEF Assistant 起源于日常办公中的具体需求：查看电脑是否忙碌、把邮件与聊天中的事情变成待办、整理会议内容，以及妥善保存重要的私密文本。它由本机服务和浏览器界面组成，支持 Windows 桌面窗口及 macOS 菜单栏入口，不需要先部署个人服务器才能使用基本功能。
 
 这是持续迭代中的**公开预览版**，不是经过所有电脑型号验证的商业成品。请先用测试资料熟悉流程，并保留重要数据的独立备份。公开仓库只包含公开版实现，不是作者完整私人工作目录的镜像。
 
@@ -38,13 +38,17 @@ JEF Assistant 起源于日常办公中的具体需求：查看电脑是否忙碌
 
 ## 系统要求
 
-- Windows 10 / 11，x64。暂不提供 macOS、Linux 或 ARM64 桌面发行包。
+- Windows 10 / 11，x64。
+- macOS 13 或更新版本，分别提供 Apple 芯片和 Intel ZIP。系统差异、安装与迁移详见 [macOS 使用说明](docs/MACOS.md)。
+- 暂不提供 Linux 或 Windows ARM64 发行包。
 - EXE 运行使用 .NET Framework 4.8；嵌入式窗口使用 Microsoft Edge WebView2，缺失时会使用默认浏览器。
 - 源码运行推荐 **Node.js 24 LTS**。硬件采样和本机保护依赖 Windows PowerShell 及 Windows API。
 - 需要麦克风时由用户自行授权；下载或启动不应自动录音。
 - 硬件读数因设备而异；逐应用网络采集可能需要管理员权限。
 
 ## 下载并开始使用
+
+Mac 用户请按「关于本机」显示的芯片选择 [macOS 发行包](https://github.com/JEFLEE-Studio/JEF-Assistant/releases)，并参考 [macOS 安装说明](docs/MACOS.md)。以下 EXE 步骤适用于 Windows。
 
 1. 从 [Releases](https://github.com/JEFLEE-Studio/JEF-Assistant/releases) 下载 Windows x64 EXE，或从产品网站下载同版本。
 2. 核对发行页的 SHA256，双击 EXE，等待首次展开运行文件。
@@ -56,7 +60,7 @@ JEF Assistant 起源于日常办公中的具体需求：查看电脑是否忙碌
 
 ## 检查更新与更新说明
 
-右下角 **“版本与更新 → 检查更新”** 从作者服务器读取最新版本清单。
+右下角 **“版本与更新 → 检查更新”**。Windows 从作者服务器读取签名清单。Mac 查询 GitHub 上适合本机芯片的发行包，下载后退出应用并替换。
 
 - 下载前验证固定公钥、目标地址和版本；下载后验证文件大小与 SHA256。
 - 新版本准备好后，可以选择 **“立即更新并重启”**。先停止录音，完成后台任务并保存其他编辑；私密资料编辑会先尝试刷新加密草稿。
@@ -87,7 +91,7 @@ flowchart LR
 
 ## 文件保存位置
 
-发行版存在 D 盘时默认使用 `D:\JEF Assistant Public`；否则使用本用户的 `%LOCALAPPDATA%\JEF-Assistant-Public`。可通过 `PULSE_HOME` 指定桌面数据根目录。
+Mac 版保存在 `~/Library/Application Support/JEF Assistant/`。Windows 发行版存在 D 盘时默认使用 `D:\JEF Assistant Public`；否则使用本用户的 `%LOCALAPPDATA%\JEF-Assistant-Public`。可通过 `PULSE_HOME` 指定桌面数据根目录。
 
 | 位置 | 内容 |
 | --- | --- |

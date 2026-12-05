@@ -15,9 +15,9 @@ test('update signatures pin origin, fields and executable hashes',async()=>{
  try{
   await fs.copyFile('distribution-runtime.mjs',path.join(directory,'distribution-runtime.mjs'));await fs.writeFile(path.join(directory,'distribution-config.json'),JSON.stringify({origin:'http://127.0.0.1:14981',version:'1.21.0',publicKey:key}));process.env.PULSE_DATA_DIR=path.join(directory,'data');
   const runtime=await import(pathToFileURL(path.join(directory,'distribution-runtime.mjs')));
-  await Promise.all([runtime.check(),runtime.check()]);assert.equal(downloads,1);
+  await Promise.all([runtime.check({platform:'win32'}),runtime.check({platform:'win32'})]);assert.equal(downloads,1);
   const pending=path.join(directory,'data/updates/pending.json');assert.equal(JSON.parse(await fs.readFile(pending)).version,'1.22.0');
-  await fs.unlink(pending);corrupt=true;await runtime.check();await assert.rejects(fs.access(pending));
+  await fs.unlink(pending);corrupt=true;await runtime.check({platform:'win32'});await assert.rejects(fs.access(pending));
  }finally{if(before===undefined)delete process.env.PULSE_DATA_DIR;else process.env.PULSE_DATA_DIR=before;await new Promise(r=>server.close(r));await fs.rm(directory,{recursive:true,force:true});}
 });
 

@@ -91,7 +91,8 @@ export function accountSummary({user,status,today,recent,all,week,window,allUpda
   };
 }
 
-function secretCodec(operation,input){
+function secretCodec(operation,input,filename){
+  if(process.platform==='darwin')return macSecretCodec(operation,input,filename,fileURLToPath(new URL('../',import.meta.url)));
   return new Promise((resolve,reject)=>{
     const script=fileURLToPath(new URL('./secret-store.ps1',import.meta.url));
     const child=spawn('powershell.exe',['-NoLogo','-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File',script,operation],{windowsHide:true,stdio:['pipe','pipe','pipe']});
@@ -107,11 +108,11 @@ export function encryptedSessionStore(directory,name='.pulse-coolstart.encrypted
   return {
     async load(){
       let encrypted;try{encrypted=await fs.readFile(filename,'utf8');}catch(e){if(e.code==='ENOENT')return null;throw e;}
-      const plain=Buffer.from(await secretCodec('unprotect',encrypted),'base64').toString('utf8');
+      const plain=Buffer.from(await secretCodec('unprotect',encrypted,filename),'base64').toString('utf8');
       return JSON.parse(plain);
     },
     async save(session){
-      const encrypted=await secretCodec('protect',JSON.stringify(session));
+      const encrypted=await secretCodec('protect',JSON.stringify(session),filename);
       const temporary=filename+'.'+randomUUID()+'.tmp';
       try{await fs.writeFile(temporary,encrypted,{mode:0o600});await fs.rename(temporary,filename);}finally{await fs.unlink(temporary).catch(()=>{});}
     },
@@ -282,3 +283,5 @@ export class CoolstartClient {
     this.inflight=pending;return pending;
   }
 }
+
+import {macSecretCodec} from './macos-system.mjs';
