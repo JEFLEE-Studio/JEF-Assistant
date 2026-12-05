@@ -1,0 +1,21 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs/promises';import path from 'node:path';import http from 'node:http';import {pathToFileURL} from 'node:url';import {JSDOM} from 'jsdom';
+process.env.JEF_DISTRIBUTION_TEST='1';
+await fs.mkdir('tests/.tmp',{recursive:true});
+test('release notes are acknowledged per version and cannot be dismissed cross-origin',async()=>{
+ const directory=await fs.mkdtemp(path.resolve('tests/.tmp/notice-')),before=process.env.PULSE_DATA_DIR;process.env.PULSE_DATA_DIR=path.join(directory,'data');
+ await fs.mkdir(path.join(directory,'public'));await fs.copyFile('distribution-runtime.mjs',path.join(directory,'runtime.mjs'));
+ const write=async version=>{await fs.writeFile(path.join(directory,'distribution-config.json'),JSON.stringify({version,origin:'http://127.0.0.1:14983'}));await fs.writeFile(path.join(directory,'public/release-info.json'),JSON.stringify({releases:[{version,title:'Test update',changes:['Synthetic release note']}]}));};
+ await write('1.22.0');const runtime=await import(pathToFileURL(path.join(directory,'runtime.mjs')));
+ let module=runtime;const server=http.createServer((req,res)=>module.distributionHttp(req,res,new URL(req.url,'http://127.0.0.1:14983'),{setup:{status:async()=>({running:false})}}));await new Promise(r=>server.listen(14983,'127.0.0.1',r));
+ try{const get=async()=>await (await fetch('http://127.0.0.1:14983/api/distribution')).json();const post=origin=>fetch('http://127.0.0.1:14983/api/distribution',{method:'POST',headers:{Origin:origin},body:JSON.stringify({action:'ack-release'})});assert.equal((await get()).releaseNotice.version,'1.22.0');assert.equal((await post('https://outside.invalid')).status,403);assert.equal((await post('http://127.0.0.1:14983')).status,200);assert.equal((await get()).releaseNotice,null);await write('1.23.0');module=await import(pathToFileURL(path.join(directory,'runtime.mjs')).href+'?new-version');assert.equal((await get()).releaseNotice.version,'1.23.0');}
+ finally{await new Promise(r=>server.close(r));if(before===undefined)delete process.env.PULSE_DATA_DIR;else process.env.PULSE_DATA_DIR=before;await fs.rm(directory,{recursive:true,force:true});}
+});
+test('update UI displays notes as text, waits for acknowledgement and blocks restart while recording',async()=>{
+ const dom=new JSDOM('<!doctype html><html><head></head><body></body></html>',{url:'http://127.0.0.1',runScripts:'outside-only'}),win=dom.window,actions=[],timers=[];let acknowledged=false,flushes=0;
+ win.HTMLDialogElement.prototype.showModal=function(){this.setAttribute('open','');};win.HTMLDialogElement.prototype.close=function(){this.removeAttribute('open');};win.setInterval=()=>0;win.setTimeout=(fn,ms)=>{if(ms===3600)timers.push(fn);return 0;};win.confirm=()=>true;win.jefMeetingCanRestart=()=>false;win.jefVaultPrepareUpdate=async()=>{flushes++;};
+ win.fetch=async(url,options)=>{if(options?.body){const input=JSON.parse(options.body);actions.push(input.action);if(input.action==='ack-release')acknowledged=true;}return {ok:true,json:async()=>({version:'1.22.0',statistics:false,autoUpdate:true,update:{state:'ready',message:'ready'},releaseNotice:acknowledged?null:{version:'1.22.0',title:'<script>unsafe</script>',changes:['<img src=x onerror=bad()>']}})};};
+ try{win.eval(await fs.readFile('public/distribution-client.js','utf8'));for(let i=0;i<50&&!win.document.querySelector('[data-version]').textContent;i++)await new Promise(r=>setTimeout(r,10));timers.shift()();assert.equal(win.document.querySelectorAll('dialog[open]').length,1);assert.equal(win.document.querySelectorAll('script,img').length,0);const sheet=win.document.querySelector('dialog[open]');assert.ok(sheet.textContent.includes('<img src=x'));sheet.querySelector('button').click();await new Promise(r=>setTimeout(r,10));assert.ok(actions.includes('ack-release'));win.document.querySelector('body>button').click();await new Promise(r=>setTimeout(r,10));win.document.querySelector('[data-install]').click();await new Promise(r=>setTimeout(r,10));assert.equal(actions.includes('restart'),false);assert.equal(flushes,0);win.jefMeetingCanRestart=()=>true;win.document.querySelector('[data-install]').click();await new Promise(r=>setTimeout(r,10));assert.ok(actions.includes('restart'));assert.equal(flushes,1);}
+ finally{dom.window.close();}
+});
+
+

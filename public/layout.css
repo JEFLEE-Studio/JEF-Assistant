@@ -1,0 +1,134 @@
+/* The window owns scrolling; extra monitor height must not stretch the cards. */
+:root{--layout-height-cap:900px;--layout-height:min(100dvh,var(--layout-height-cap))}
+/* News has multiple full rows. Let the page own their scroll instead of
+   clipping the second row inside a capped metric-card workspace. */
+#overview[data-view=news]{grid-template-rows:var(--shell-topbar) auto}
+#overview[data-view=news]>#newsView{height:auto;min-height:0;overflow:visible;flex:0 0 auto}
+#overview[data-view=news] #newsRoot{padding-bottom:18px}
+#overview[data-view=meetings],#overview[data-view=hardware][data-hardware-subtab=optimize]{grid-template-rows:var(--shell-topbar) auto}
+#overview{--shell-topbar:66px;--shell-padding:24px;--shell-gap:10px;--workspace-height:calc(var(--layout-height) - var(--shell-topbar) - var(--shell-padding) - var(--shell-gap));align-content:start}
+#overview>[role=tabpanel]{flex-shrink:0}
+/* The scroll container's padding remains above a sticky header. Extend its
+   opaque background through that gutter and the existing gap below it. */
+#overview>.topbar{z-index:8}
+#overview>.topbar::before{content:"";position:absolute;inset:-24px 0 calc(-1 * var(--header-cover-gap,var(--shell-gap)));z-index:-1;background:var(--bg);box-shadow:24px 0 var(--bg),-24px 0 var(--bg);pointer-events:none}
+#overview[data-view=office]>.topbar{--header-cover-gap:14px}
+#officeView[data-planner-view=followups] .planner-follow-workspace,
+#officeView[data-planner-view=projects] .planner-project-workspace{height:min(calc(var(--layout-height) * 1.22),1100px)}
+@media(min-width:1180px){
+  #overview:not([data-view=office]){grid-template-rows:var(--shell-topbar) max(var(--workspace-height),var(--view-min-height,568px))}
+  #overview[data-view=hardware]{--view-min-height:758px}
+  #hardwareView{display:grid;grid-template-rows:30px minmax(170px,1fr) minmax(204px,1.15fr) minmax(166px,1fr) minmax(118px,.72fr) 20px;gap:var(--shell-gap);min-height:0}
+}
+@media(min-width:1180px) and (max-height:820px){
+  #overview{--shell-topbar:56px;--shell-padding:20px;--shell-gap:8px}
+  #overview[data-view=hardware]{--view-min-height:678px}
+  #hardwareView{grid-template-rows:30px minmax(158px,1fr) minmax(184px,1.1fr) minmax(148px,.94fr) minmax(100px,.64fr) 18px}
+}
+@media(max-width:1179px){
+  #overview{--shell-padding:28px;--shell-gap:12px}
+  #overview>[role=tabpanel]{flex:0 0 auto}
+  #overview[data-view=wechat]>#wechatView{height:max(580px,var(--workspace-height));flex:0 0 auto}
+  #overview[data-view=meetings]>#meetingsView{flex:0 0 auto}
+  .meeting-library{max-height:calc(var(--layout-height) - 40px)}
+}
+@media(max-width:760px){#overview[data-view=wechat]>#wechatView{height:auto;min-height:0}}
+@media(max-width:640px){.meeting-library{max-height:none}}
+
+/* Data lists use the full window height; gauges and metric cards stay capped. */
+#overview[data-view=mailbox],#overview[data-view=wechat]{--layout-height:100dvh}
+.view-tabs button .tab-unread-dot{width:7px;height:7px;border-radius:50%;background:#f05260;display:inline-block;vertical-align:middle;margin-left:5px;flex-shrink:0;box-shadow:0 0 0 2px var(--surface)}
+.view-tabs button .tab-connection-dot{width:7px;height:7px;border-radius:50%;background:#40c987;display:inline-block;vertical-align:middle;margin-left:5px;flex-shrink:0}
+.view-tabs button .tab-connection-dot[hidden],.view-tabs button .tab-unread-dot[hidden]{display:inline-block!important;visibility:hidden}
+.view-tabs button{display:inline-flex;align-items:center;gap:7px}
+.view-tabs button .tab-indicators{display:inline-grid;width:7px;flex:0 0 7px;height:17px;grid-template-columns:1fr;grid-template-rows:7px 7px;row-gap:3px;vertical-align:middle;justify-items:center;align-items:center}
+.view-tabs button .tab-indicators .tab-connection-dot{grid-row:1;margin:0}
+.view-tabs button .tab-indicators .tab-unread-dot{grid-row:2;margin:0;box-shadow:none}
+#accountTabDot{display:none}
+#overview .header-time{display:grid;grid-template-columns:auto auto;column-gap:12px;row-gap:2px;min-width:0}
+.feature-usage{grid-column:1/-1;display:flex;align-items:center;justify-content:flex-end;gap:5px;font-size:12px;line-height:16px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.feature-usage b{font-size:12px;font-weight:500;color:var(--text)}
+.feature-usage.usage-pending b{color:var(--peach)}
+#overview .topbar-right{width:256px;flex:0 0 256px;height:62px;display:flex;flex-wrap:wrap;align-content:start;gap:4px 9px;justify-content:flex-end}
+.header-status-controls{order:5;flex:0 0 100%;height:26px;display:flex;align-items:center;justify-content:flex-end;gap:8px}
+#overview:not([data-view=hardware]) :is(#modeButton,#pauseButton,#infoButton){display:none}
+#overview .header-status-controls .mode-button{padding:4px 9px;font-size:12px;line-height:16px}
+#overview .header-status-controls .connection{margin:0;font-size:12px}
+#overview[data-view=api] .header-status-controls #connection,#overview[data-view=mailbox] .header-status-controls #connection,#overview[data-view=wechat] .header-status-controls #connection{display:flex}
+#overview .header-status-controls #connection[hidden]{display:none!important}
+/* Keep the shared usage line anchored when page-specific controls or values change. */
+@media(min-width:1180px){
+  #overview>.topbar{height:var(--shell-topbar);min-height:var(--shell-topbar)}
+  #overview .topbar .brand{flex-shrink:0}
+  #overview .topbar .view-tabs{min-width:0;flex-shrink:1}
+  #overview .header-status-controls .connection{display:flex}
+  #overview .header-status-controls .connection span{max-width:none;overflow:visible}
+}
+@media(min-width:1180px) and (max-height:820px){
+  #overview .topbar-right{height:56px;gap:3px 7px}
+  #overview .topbar-right>.mode-button{padding:5px 9px;font-size:12px;line-height:16px}
+  #overview .topbar-right>.icon-button{width:28px;height:28px}
+  #overview .header-status-controls{height:25px}
+}
+@media(max-width:1179px){
+  #overview>.topbar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+  #overview .topbar .brand{grid-column:1;grid-row:1}
+  #overview .header-time{grid-column:2;grid-row:1;justify-self:end;margin:0}
+  #overview .topbar .view-tabs{grid-column:1;grid-row:2;min-width:0;margin:0;justify-self:start}
+  #overview .topbar-right{grid-column:2;grid-row:2;justify-self:end;justify-content:flex-end}
+}
+@media(max-width:620px){
+  #overview .header-time{grid-column:1/-1;grid-row:2;justify-self:stretch}
+  #overview .header-time .clock{justify-self:end;grid-column:1/-1}
+  #overview .topbar .view-tabs{grid-column:1/-1;grid-row:3;justify-self:stretch}
+  #overview .topbar-right{grid-column:2;grid-row:1;width:auto;flex-basis:auto;height:32px}
+  #overview .header-status-controls{display:none}
+}
+@media(min-width:761px) and (max-width:1179px){
+  #overview[data-view=mailbox]{display:grid;grid-template-rows:auto minmax(760px,1fr)}
+  #overview[data-view=wechat]{display:grid;grid-template-rows:auto minmax(580px,1fr)}
+  #overview[data-view=mailbox]>#mailboxView{height:auto;display:grid;grid-template-rows:auto minmax(0,1fr) 20px;flex:none}
+  #overview[data-view=wechat]>#wechatView{height:auto}
+  #mailboxView .mailbox-layout{min-height:0}
+  #mailboxView .mailbox-sidebar{max-height:none}
+  #mailboxView .mailbox-split{height:auto;min-height:0;flex:1}
+  #mailboxView .mailbox-list-panel,#mailboxView .mail-reader{max-height:none}
+}
+@media(min-width:761px) and (max-width:850px){
+  #mailboxView .mailbox-list-panel{height:55%;min-height:240px;flex:1}
+  #mailboxView .mail-reader{min-height:240px;flex:1}
+}
+@media(max-width:760px){
+  #overview[data-view=mailbox]>#mailboxView{min-height:var(--workspace-height)}
+  #mailboxView .mailbox-layout{flex:1}
+  #mailboxView .mailbox-sidebar{max-height:none}
+  #mailboxView .mailbox-list-panel{height:max(420px,calc((100dvh - 340px) * .55));max-height:none}
+  #mailboxView .mail-reader{max-height:max(600px,calc((100dvh - 340px) * .45))}
+  #wechatView .wechat-workspace{grid-template-rows:max(320px,calc((100dvh - 350px) * .55)) max(280px,calc((100dvh - 350px) * .45))}
+}
+
+#overview[data-view=news]{grid-template-rows:var(--shell-topbar) auto}
+
+/* 选项卡在公共栏内收缩并横向滚动，不挤出最后一项。 */
+#overview .topbar .view-tabs{min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+#overview .topbar .view-tabs>button{flex:0 0 auto}
+#overview .topbar .view-tabs::-webkit-scrollbar{height:3px}
+#overview .topbar .view-tabs::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+@media(min-width:1180px){#overview .topbar .view-tabs{flex:1 1 0;width:auto}}
+@media(max-width:1179px){#overview .topbar .view-tabs{width:100%;justify-self:stretch}}
+
+/* One page-title scale for every top-level view, including locally built panels. */
+#overview > [role=tabpanel] h1.panel-page-title{font-size:22px;font-weight:600;line-height:1.35;letter-spacing:.2px;margin:0;color:var(--text)}
+@media(max-width:620px){#overview > [role=tabpanel] h1.panel-page-title{font-size:20px}}
+
+.view-tabs button .tab-backup-indicators{display:inline-grid;width:7px;flex:0 0 7px;height:17px;align-items:center;justify-items:center}
+.view-tabs button .tab-backup-dot{display:block;width:7px;height:7px;border-radius:50%;background:#52c99b;animation:jef-backup-breathe 1.8s ease-in-out infinite}
+.view-tabs button .tab-backup-dot[data-state="error"]{background:#f26e78}
+.view-tabs button .tab-backup-dot[hidden]{display:none}
+@keyframes jef-backup-breathe{0%,100%{opacity:0;box-shadow:none}50%{opacity:1;box-shadow:0 0 7px currentColor}}
+@media(prefers-reduced-motion:reduce){.view-tabs button .tab-backup-dot{animation:none}}
+
+/* Recording occupies the existing first indicator row, independently of unread updates. */
+.view-tabs button .tab-recording-dot{grid-row:1;width:7px;height:7px;border-radius:50%;background:#40c987;color:#40c987;animation:jef-backup-breathe 1.8s ease-in-out infinite}
+.view-tabs button .tab-recording-dot[hidden]{display:block!important;visibility:hidden;animation:none}
+@media(prefers-reduced-motion:reduce){.view-tabs button .tab-recording-dot{animation:none}}

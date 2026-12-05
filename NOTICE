@@ -1,0 +1,11 @@
+JEF Assistant
+Copyright 2026 JEFLEE-Studio contributors
+
+This product includes software developed for the JEF Assistant public edition.
+Original application code is licensed under the Apache License, Version 2.0.
+Third-party components retain their original copyrights and licenses; see
+THIRD_PARTY_NOTICES.md and licenses/.
+
+The author's private WeChat backup/export implementation, personal data,
+credentials and release-signing private keys are not part of this repository.
+The project name and marks do not imply endorsement of modified distributions.

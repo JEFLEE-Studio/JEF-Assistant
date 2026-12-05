@@ -1,0 +1,42 @@
+{
+  "name": "jef-assistant",
+  "version": "1.22.0",
+  "private": false,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test --test-timeout=60000 tests/*.test.mjs",
+    "build:vault-editor": "node scripts/build-vault-editor.mjs"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "@tiptap/core": "^3.35.0",
+    "@tiptap/extension-link": "^3.35.0",
+    "@tiptap/extension-task-item": "^3.35.0",
+    "@tiptap/extension-task-list": "^3.35.0",
+    "@tiptap/extension-text-style": "^3.35.0",
+    "@tiptap/pm": "^3.35.0",
+    "@tiptap/starter-kit": "^3.35.0",
+    "html-to-text": "9.0.5",
+    "imapflow": "2.11.0",
+    "pdfkit": "0.17.2",
+    "qrcode": "1.5.4"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "jsdom": "^31.0.1"
+  },
+  "description": "Local-first Windows productivity assistant",
+  "license": "Apache-2.0",
+  "author": "JEFLEE-Studio",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/JEFLEE-Studio/JEF-Assistant.git"
+  },
+  "homepage": "https://github.com/JEFLEE-Studio/JEF-Assistant#readme",
+  "bugs": {
+    "url": "https://github.com/JEFLEE-Studio/JEF-Assistant/issues"
+  }
+}

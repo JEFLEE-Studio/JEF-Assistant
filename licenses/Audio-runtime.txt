@@ -1,0 +1,4 @@
+Python: PSF license included in .meeting-runtime/LICENSE.txt
+PyAV: BSD license in .meeting-runtime/Lib/site-packages/av-16.1.0.dist-info/licenses
+PyAV bundled FFmpeg libraries: LGPL; source/build instructions at https://github.com/PyAV-Org/pyav-wheels and https://ffmpeg.org/download.html
+Local ASR and speaker models are not included in this initial public preview. Cloud transcription requires user-configured provider and may incur charges.
