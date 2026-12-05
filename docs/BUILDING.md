@@ -18,6 +18,13 @@
 b1b0218fb0c1403e7144fb89d99af77372ee888b2bd2304643b30a76e1455047
 ```
 
+源码方式使用首次连接监控时，还需要把当前 Node.js 24 的 node.exe 复制到源码目录的 runtime/node.exe（EXE 打包会自动完成这一步）：
+
+```powershell
+New-Item -ItemType Directory -Force runtime | Out-Null
+Copy-Item (Get-Command node.exe).Source runtime/node.exe
+```
+
 从上游 v6.0.0 Release 获取并验证后，解压到 `vendor/weflow-6.0.0/weflow-v6.0.0-windows-x64/`，其中应有 `weflow.exe` 及原始 LICENSE。不要从未知网盘获取替代组件。源树不把这一可单独获取的二进制存入 Git。
 
 ## 可选音频转换运行时
