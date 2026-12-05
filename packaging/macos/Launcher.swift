@@ -116,8 +116,8 @@ func monitorSession(_ owner: Int32) {
     }
 
     func waitForServer() async {
-        var request = URLRequest(url: url.appendingPathComponent("api/distribution"), timeoutInterval: 0.75)
-        request.url?.append(queryItems: [URLQueryItem(name: "host", value: "1")])
+        let health = URL(string: "api/distribution?host=1", relativeTo: url)!
+        var request = URLRequest(url: health, timeoutInterval: 0.75)
         request.setValue(token, forHTTPHeaderField: "X-Pulse-Token")
         for _ in 0..<75 {
             guard server?.isRunning == true else { break }
@@ -164,9 +164,11 @@ if arguments.count >= 3 && arguments[1] == "--keychain-key" {
 } else if arguments.contains("--version") {
     print(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "JEF Assistant")
 } else {
-    let app = NSApplication.shared
-    let delegate = Launcher()
-    app.delegate = delegate
-    app.setActivationPolicy(.accessory)
-    app.run()
+    MainActor.assumeIsolated {
+        let app = NSApplication.shared
+        let delegate = Launcher()
+        app.delegate = delegate
+        app.setActivationPolicy(.accessory)
+        app.run()
+    }
 }
