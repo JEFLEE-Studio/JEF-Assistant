@@ -1,8 +1,18 @@
 {
   "appName": "JEF Assistant 公开预览版",
-  "version": "1.23.0",
-  "updatedAt": "2026-12-05",
+  "version": "1.23.3",
+  "updatedAt": "2026-12-06",
   "releases": [
+    {
+      "version": "1.23.3",
+      "date": "2026-12-06",
+      "title": "macOS GitHub 正式发行",
+      "changes": [
+        "发布 Apple 芯片与 Intel 的 macOS 安装包，并在 GitHub 首页提供正式版下载。",
+        "点击录音时按需请求浏览器麦克风权限，新增 macOS 拒绝授权后的排查提示。",
+        "钥匙串访问失败时提示解锁并按系统弹窗授权。安装要求、Apple 公证状态与验证范围已同步到 Mac 使用说明。"
+      ]
+    },
     {
       "version": "1.23.0",
       "date": "2026-12-05",

@@ -224,7 +224,12 @@
   }
   function startWave(){stopWave();if(visible()&&recording()&&recorder.state==='recording')waveFrame=requestAnimationFrame(drawWave);}
   async function releaseMicrophone(){stopWave();for(const track of stream?.getTracks()||[])track.stop();stream=null;analyser=null;await audioContext?.close().catch(()=>{});audioContext=null;}
-  const microphoneError=error=>({NotAllowedError:'麦克风权限未开启。请在浏览器地址栏允许麦克风，然后重试。',NotFoundError:'没有找到麦克风，请连接设备后刷新设备列表。',NotReadableError:'麦克风正被其他程序占用，或设备暂不可用。',OverconstrainedError:'所选麦克风已不可用，请切换到系统默认设备。',SecurityError:'浏览器暂不允许使用麦克风，请使用本机网页地址。'}[error?.name]||'录音未能启动，请检查麦克风设备和浏览器支持。');
+  function microphoneError(error){
+    if(error?.name==='NotAllowedError'&&/Mac/i.test(navigator.userAgentData?.platform||navigator.platform||'')){
+      return '请在浏览器地址栏允许当前网页使用麦克风，并在 macOS「系统设置 → 隐私与安全性 → 麦克风」允许当前浏览器，然后重试。也可以直接导入音频。';
+    }
+    return {NotAllowedError:'麦克风权限未开启。请在浏览器地址栏允许麦克风，然后重试。',NotFoundError:'没有找到麦克风，请连接设备后刷新设备列表。',NotReadableError:'麦克风正被其他程序占用，或设备暂不可用。',OverconstrainedError:'所选麦克风已不可用，请切换到系统默认设备。',SecurityError:'浏览器暂不允许使用麦克风，请使用本机网页地址。'}[error?.name]||'录音未能启动，请检查麦克风设备和浏览器支持。';
+  }
   async function refreshDevices(){if(devicesBusy||!navigator.mediaDevices?.enumerateDevices)return;devicesBusy=true;try{const previous=el('meetingDevice').value,devices=await navigator.mediaDevices.enumerateDevices(),select=el('meetingDevice');select.replaceChildren();const base=node('option','','系统默认麦克风');base.value='';select.append(base);let index=0;for(const item of devices.filter(x=>x.kind==='audioinput')){const option=node('option','',item.label||'麦克风 '+(++index));option.value=item.deviceId;select.append(option);}if([...select.options].some(option=>option.value===previous))select.value=previous;}catch{showError('meetingRecordError','暂时无法读取麦克风列表，可尝试系统默认设备。');}finally{devicesBusy=false;}}
   async function startRecording(){
     if(recording()||operation||localDraft||restoring)return;showError('meetingRecordError','');

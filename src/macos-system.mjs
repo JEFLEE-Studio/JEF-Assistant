@@ -13,7 +13,13 @@ export function macHelper(root){
 
 export async function macSecretCodec(operation,input,filename,root){
   const account=createHash('sha256').update(path.dirname(filename)).digest('hex');
-  const {stdout}=await execute(macHelper(root),['--keychain-key',account,...(operation==='protect'?['--create']:[])],{timeout:15000,maxBuffer:256});
+  let stdout;
+  try{
+    ({stdout}=await execute(macHelper(root),['--keychain-key',account,...(operation==='protect'?['--create']:[])],{timeout:15000,maxBuffer:256}));
+  }catch(error){
+    if(error.code==='ENOENT')throw Error('找不到 macOS 钥匙串助手。请从「应用程序」重新打开 JEF Assistant。');
+    throw Error('无法访问 macOS 登录钥匙串。请解锁登录钥匙串，允许 JEF Assistant 在系统弹窗中访问，然后重试。');
+  }
   const key=Buffer.from(stdout.trim(),'base64');
   if(key.length!==32)throw Error('无法解锁 macOS 钥匙串');
   const aad=Buffer.from(path.basename(filename));

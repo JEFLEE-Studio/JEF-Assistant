@@ -5,7 +5,7 @@
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 [![Platform: Windows 10/11 x64](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078D4.svg)](#系统要求)
 
-[下载发行版](https://github.com/JEFLEE-Studio/JEF-Assistant/releases) · [产品网站](http://159.75.170.140/) · [使用说明](docs/USER_GUIDE.md) · [问题反馈](https://github.com/JEFLEE-Studio/JEF-Assistant/issues)
+[下载 macOS 版](https://github.com/JEFLEE-Studio/JEF-Assistant/releases/latest) · [下载 Windows 版](https://github.com/JEFLEE-Studio/JEF-Assistant/releases/tag/v1.22.0) · [产品网站](http://159.75.170.140/) · [使用说明](docs/USER_GUIDE.md) · [问题反馈](https://github.com/JEFLEE-Studio/JEF-Assistant/issues)
 
 > JEF Assistant is a local-first Windows and macOS productivity companion. This repository contains the public edition only. The author's private WeChat backup/export system and all personal data are excluded. Application code is Apache-2.0; third-party components retain their own licenses.
 
@@ -15,7 +15,7 @@
 
 JEF Assistant 起源于日常办公中的具体需求：查看电脑是否忙碌、把邮件与聊天中的事情变成待办、整理会议内容，以及妥善保存重要的私密文本。它由本机服务和浏览器界面组成，支持 Windows 桌面窗口及 macOS 菜单栏入口，不需要先部署个人服务器才能使用基本功能。
 
-这是持续迭代中的**公开预览版**，不是经过所有电脑型号验证的商业成品。请先用测试资料熟悉流程，并保留重要数据的独立备份。公开仓库只包含公开版实现，不是作者完整私人工作目录的镜像。
+这是持续迭代的公开版。macOS 通过 GitHub 发布，Windows GitHub 安装包目前为预览版。各平台的功能、验证范围和安装条件见下方说明。请保留重要数据的独立备份。
 
 ## 功能范围
 

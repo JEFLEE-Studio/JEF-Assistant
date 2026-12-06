@@ -1,6 +1,6 @@
 {
   "name": "jef-assistant",
-  "version": "1.23.0",
+  "version": "1.23.3",
   "private": false,
   "type": "module",
   "scripts": {
