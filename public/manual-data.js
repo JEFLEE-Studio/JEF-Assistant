@@ -4,3 +4,5 @@ window.JEF_MANUALS.settings.notes.push('Mac 可从“版本与更新”检查 Gi
 window.JEF_MANUALS.wechat.notes.push('公开 Mac 版暂未提供本机微信连接。此功能需要 Windows 客户端。');
 window.JEF_MANUALS.meetings.notes.push('点击开始录音时，浏览器按需请求麦克风授权。Mac 若拒绝过授权，请检查浏览器地址栏的站点权限和「系统设置 → 隐私与安全性 → 麦克风」中的浏览器权限，也可直接导入音频。音频转换及云转写预处理需按 GitHub 的 macOS 使用说明安装可选 PyAV。');
 window.JEF_MANUALS.vault.notes.push('Mac 版资料保存在本机 Library/Application Support/JEF Assistant。只有能核对图形会话和锁屏状态时才允许解锁。Windows 资料可使用加密 .JEF 文件迁移。');
+
+window.JEF_MANUALS.vault.steps.unshift("点选已有资料后可选择复制正文和项目简介。点击编辑后才进入编辑状态，已有资料会自动加密保存。左上角版本号可查看更新记录。");

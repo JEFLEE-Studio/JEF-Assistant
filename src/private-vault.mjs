@@ -2,6 +2,7 @@ import {normalizeNoteBody,noteBodyText} from '../public/vault-note-document.js';
 import {vaultPlainText} from '../public/vault-file.js';
 import {validateVaultImages} from '../public/vault-images.js';
 import {VaultDrafts} from './vault-drafts.mjs';
+import {githubRepository} from '../public/vault-github.js';
 import {randomBytes,randomUUID,scrypt as scryptCallback,createCipheriv,createDecipheriv,createHash} from 'node:crypto';
 import {promisify} from 'node:util';
 import fs from 'node:fs/promises';import path from 'node:path';
@@ -15,7 +16,13 @@ function validateEnvelope(e){if(e?.format!=='jef-private-vault'||e.version!==1||
 function password(value){if(typeof value!=='string'||value.length<6||value.length>256)throw Error('主密码需要6～256个字符，不要求字母、数字或符号组合');return value;}
 const failure=()=>Error('密码或恢复密钥不正确，或加密文件已损坏');
 
-export function normalizeVaultItem(v,{existing=null,now=Date.now()}={}){if(!v||!['tax','account','note'].includes(v.kind)||typeof v.title!=='string'||!v.title.trim())throw Error('请填写标题并选择资料类型');const item={id:existing?.id||randomUUID(),kind:v.kind,createdAt:existing?.createdAt??now,updatedAt:now,pinned:v.pinned===true};for(const k of ['title','company','taxId','username','secret','url','body','tags']){if(v[k]!==undefined&&typeof v[k]!=='string')throw Error('资料字段无效');item[k]=k==='body'?normalizeNoteBody(v[k]||''):k==='secret'?String(v[k]||''):String(v[k]||'').trim();if(item[k].length>(k==='body'?250000:k==='secret'?2048:500))throw Error('资料内容过长');}if(item.url&&!/^https?:\/\//i.test(item.url))throw Error('网址需以 https:// 或 http:// 开头');item.images=validateVaultImages(v.images??existing?.images??[]);return item;}
+export function normalizeVaultItem(v,{existing=null,now=Date.now()}={}){if(!v||!['tax','account','note','github'].includes(v.kind)||typeof v.title!=='string'||!v.title.trim())throw Error('请填写标题并选择资料类型');const item={id:existing?.id||randomUUID(),kind:v.kind,createdAt:existing?.createdAt??now,updatedAt:now,pinned:v.pinned===true};for(const k of ['title','company','taxId','username','secret','url','body','tags']){if(v[k]!==undefined&&typeof v[k]!=='string')throw Error('资料字段无效');item[k]=k==='body'?normalizeNoteBody(v[k]||''):k==='secret'?String(v[k]||''):String(v[k]||'').trim();if(item[k].length>(k==='body'?250000:k==='secret'?2048:500))throw Error('资料内容过长');}if(item.kind==='github'){
+ const url=githubRepository(item.url);
+ if(!url)throw Error('请输入有效的 GitHub 仓库链接');
+ Object.assign(item,{url,company:'',taxId:'',username:'',secret:'',tags:''});
+ item.images=[];
+ return item;
+}if(item.url&&!/^https?:\/\//i.test(item.url))throw Error('网址需以 https:// 或 http:// 开头');item.images=validateVaultImages(v.images??existing?.images??[]);return item;}
 export class PrivateVault{
  constructor({directory,now=Date.now,monitorRequired=true}){this.directory=path.join(directory,'.jef-private');this.filename=path.join(this.directory,'vault.encrypted');this.drafts=new VaultDrafts(this.directory,{now});this.now=now;this.monitorRequired=monitorRequired;this.monitor={ready:!monitorRequired,locked:monitorRequired,at:now()};this.epoch=0;this.sessions=new Map();this.pending=Promise.resolve();this.failures=0;this.retryAt=0;this.idleMinutes=120;}
  serial(fn){const job=this.pending.catch(()=>{}).then(fn);this.pending=job;return job;}
@@ -26,6 +33,11 @@ export class PrivateVault{
  status(){const available=this.healthy(),protection={ready:!this.monitorRequired||(this.monitor.ready&&this.now()-this.monitor.at<=6000),locked:this.monitor.locked};return fs.stat(this.filename).then(()=>({configured:true,available,protection}),e=>{if(e.code==='ENOENT')return {configured:false,available,protection};throw Error('私密资料文件暂时无法读取');});}
  async read(){try{return validateEnvelope(JSON.parse(await fs.readFile(this.filename,'utf8')));}catch(e){if(e.code==='ENOENT')throw Error('请先创建私密资料库');throw Error('加密资料无法读取，原文件已保留，请使用加密备份恢复');}}
  async write(e){const text=JSON.stringify(e);if(Buffer.byteLength(text)>MAX_BYTES)throw Error('资料库容量超过32MB，请减少内容');await fs.mkdir(this.directory,{recursive:true,mode:0o700});const temporary=path.join(this.directory,randomUUID()+'.tmp');try{await fs.writeFile(temporary,text,{mode:0o600,flag:'wx'});await fs.rename(temporary,this.filename);}finally{await fs.unlink(temporary).catch(()=>{});}}
+ withData(envelope,key,data){
+  const bytes=Buffer.from(JSON.stringify(data));
+  try{return {...envelope,revision:envelope.revision+1,payload:seal(key,bytes,envelope.id+':payload')};}
+  finally{bytes.fill(0);}
+ }
  session(token,{touch=false}={}){if(!this.healthy())throw Error('电脑已锁定或锁屏监测暂不可用，请重新解锁');const s=this.sessions.get(token);if(!s||this.now()-s.lastView>=this.idleMinutes*60000){if(s)s.key.fill(0);this.sessions.delete(token);if(!this.sessions.size)this.drafts.lock();throw Error('资料已锁定，请重新输入主密码');}if(touch)s.lastView=this.now();return s;}
  issue(key){const token=randomBytes(32).toString('base64url');if(this.sessions.size>=8)this.lock();this.sessions.set(token,{key:Buffer.from(key),lastView:this.now()});return token;}
  async data(e,key){try{const d=JSON.parse(open(key,e.payload,e.id+':payload').toString('utf8'));if(d.version!==1||!Array.isArray(d.items))throw Error();this.idleMinutes=VAULT_IDLE_MINUTES.includes(d.settings?.idleMinutes)?d.settings.idleMinutes:120;return d;}catch{throw failure();}}
@@ -49,7 +61,7 @@ export class PrivateVault{
  }
  if(action==='lock'){this.lock();return {locked:true};}
  const session=this.session(token,{touch:input.viewing===true}),e=await this.read(),d=await this.data(e,session.key);authorizedSession=session;guard();
- if(action==='list'){const query=String(input.query||'').normalize('NFKC').toLowerCase().trim().slice(0,100),match=text=>{let n=0;for(const c of text.normalize('NFKC').toLowerCase())if(c===query[n])n++;return n===query.length;};return {autoLockMinutes:this.idleMinutes,items:d.items.filter(i=>!query||match([i.title,i.company,i.taxId,i.username,i.url,noteBodyText(i.body),i.tags].join(' '))).sort((a,b)=>Number(b.pinned)-Number(a.pinned)||b.updatedAt-a.updatedAt).map(({id,kind,title,company,taxId,username,url,body,tags,pinned,updatedAt})=>({id,kind,title,company,taxId,username,url,preview:kind==='note'?noteBodyText(body).replace(/\s+/g,' ').trim().slice(0,80):'',tags,pinned,updatedAt})),total:d.items.length};}
+ if(action==='list'){const query=String(input.query||'').normalize('NFKC').toLowerCase().trim().slice(0,100),match=text=>{let n=0;for(const c of text.normalize('NFKC').toLowerCase())if(c===query[n])n++;return n===query.length;};return {autoLockMinutes:this.idleMinutes,items:d.items.filter(i=>!query||match([i.title,i.company,i.taxId,i.username,i.url,noteBodyText(i.body),i.tags].join(' '))).sort((a,b)=>Number(b.pinned)-Number(a.pinned)||b.updatedAt-a.updatedAt).map(({id,kind,title,company,taxId,username,url,body,tags,pinned,updatedAt})=>({id,kind,title,company,taxId,username,url,preview:['note','github'].includes(kind)?noteBodyText(body).replace(/\s+/g,' ').trim().slice(0,80):'',tags,pinned,updatedAt})),total:d.items.length};}
  if(action==='detail'){const item=d.items.find(i=>i.id===input.id);if(!item)throw Error('资料不存在');return {item};}
  if(action==='draft-open'){const result=await this.drafts.issue(session.key,e.id,input.id);guard();return result;}
  if(action==='draft-list'){const result=await this.drafts.list(session.key,e.id);guard();return result;}

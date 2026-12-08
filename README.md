@@ -158,3 +158,9 @@ Copyright 2026 JEFLEE-Studio contributors.
 本项目原创代码按 **Apache License 2.0** 发布，详见 [LICENSE](LICENSE) 和 [NOTICE](NOTICE)。第三方代码、字体、运行时和组件保留原许可，详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。项目名称、标识与上游品牌不代表对衍生产品的背书。
 
 感谢 Node.js、Tiptap / ProseMirror、ImapFlow、PDFKit、PyAV / FFmpeg、Noto Sans SC、Microsoft WebView2 / TraceEvent 及 WeFlow 等上游项目。组件使用范围、获取方式和原始许可见第三方清单。
+
+## v1.28.0 私密文本
+
+阅读模式可选中复制正文、备注和项目简介。点击「编辑」后自动加密保存已有资料，左上角版本号可查看更新记录。
+
+[Windows 下载](http://159.75.170.140/#software) · [使用说明书 PDF](http://159.75.170.140/download/d934b51bab5d4f34a83dba752b2a3553.pdf)
