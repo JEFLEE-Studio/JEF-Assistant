@@ -164,3 +164,9 @@ Copyright 2026 JEFLEE-Studio contributors.
 阅读模式可选中复制正文、备注和项目简介。点击「编辑」后自动加密保存已有资料，左上角版本号可查看更新记录。
 
 [Windows 下载](http://159.75.170.140/#software) · [使用说明书 PDF](http://159.75.170.140/download/d934b51bab5d4f34a83dba752b2a3553.pdf)
+
+## v1.28.1 私密文本
+
+阅读模式可选中复制正文、备注和项目简介。点击「编辑」后自动加密保存已有资料，左上角版本号可查看更新记录。
+
+[Windows 下载](http://159.75.170.140/#software) · [使用说明书 PDF](http://159.75.170.140/download/d934b51bab5d4f34a83dba752b2a3553.pdf)

@@ -6,3 +6,5 @@ window.JEF_MANUALS.meetings.notes.push('点击开始录音时，浏览器按需�
 window.JEF_MANUALS.vault.notes.push('Mac 版资料保存在本机 Library/Application Support/JEF Assistant。只有能核对图形会话和锁屏状态时才允许解锁。Windows 资料可使用加密 .JEF 文件迁移。');
 
 window.JEF_MANUALS.vault.steps.unshift("点选已有资料后可选择复制正文和项目简介。点击编辑后才进入编辑状态，已有资料会自动加密保存。左上角版本号可查看更新记录。");
+
+window.JEF_MANUALS.vault.steps.unshift("点选已有资料后可选择复制正文和项目简介。点击编辑后才进入编辑状态，已有资料会自动加密保存。左上角版本号可查看更新记录。");
